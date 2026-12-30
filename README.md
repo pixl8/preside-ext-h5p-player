@@ -1,30 +1,39 @@
 # Pixl8 H5P Player for Preside
 
-The [H5P](https://h5p.org) player as a self-contained web page. It adds no pages to a site by itself: another extension serves these files in a frame, and the two exchange messages.
+Lets other Preside extensions show [H5P](https://h5p.org) activities. It runs an activity in a web page of its own, which the other extension serves in a frame. It adds no pages to a site by itself.
 
-## Licence
-
-This extension is free software under the [GNU General Public License version 3](LICENSE), because it contains H5P's core scripts, which are under that licence. If you pass on a copy, pass on the licence, and the source or a way to get it.
-
-| Files | From | Licence |
-|---|---|---|
-| `player/frame.bundle.js`, `player/styles`, `player/fonts` | [h5p-standalone](https://github.com/tunapanda/h5p-standalone) 3.8.2, unchanged | MIT, see `player/LICENSE-h5p-standalone.txt` |
-| H5P's core scripts, inside `frame.bundle.js`, and its styles | [h5p-php-library](https://github.com/h5p/h5p-php-library), by way of h5p-standalone | GPL version 3, see `LICENSE` |
-| jQuery 3.5.1, inside `frame.bundle.js` | [jQuery](https://github.com/jquery/jquery/tree/3.5.1), by way of H5P | MIT, see `player/LICENSE-jquery.txt` |
-| [Inter](https://github.com/rsms/inter) and [Open Sans](https://github.com/googlefonts/opensans) fonts | Included with H5P | SIL Open Font License 1.1, see the folders in `player/fonts` |
-| Everything else | Pixl8 Interactive | GPL version 3 |
-
-The player itself is not in this repository: `build.sh` fetches it. Its readable source is attached to every release, and is commit [`b5ac7dd`](https://github.com/tunapanda/h5p-standalone/tree/b5ac7dd885c0234d0a17bd95a35fa8fb5689a68e) of h5p-standalone. To build it, run `yarn install --frozen-lockfile`, then `yarn build`. The files that puts in `dist` are the same as the ones fetched.
-
-H5P activities are not part of this extension, and have licences of their own.
-
-H5P is a registered trademark of H5P Group AS. This extension is made by Pixl8, and is not made or endorsed by H5P Group.
+H5P's player is not in this repository. A build script downloads it from npm.
 
 ## Installing
 
-Install `preside-ext-h5p-player.zip` from a [release](https://github.com/pixl8/preside-ext-h5p-player/releases). It has the player in it.
+There is no release yet. Until there is, get the player with the build script:
 
-A copy of the repository needs the player first. Run `./build.sh`, which downloads h5p-standalone from npm and stops if the file is not exactly the one expected.
+1. Copy this repository to `application/extensions/preside-ext-h5p-player` in your site.
+2. In that folder, run `./build.sh`. It downloads [h5p-standalone](https://github.com/tunapanda/h5p-standalone) 3.8.2 into the `player` folder, and stops if the file is not exactly the one expected.
+3. Restart the site.
+
+Releases will have a zip file with the player already in it.
+
+## Licence
+
+The code in this repository is by Pixl8 Interactive, and is free software under the [GNU General Public License version 3](LICENSE). That is the licence of H5P's core scripts, which it runs with.
+
+The build script downloads these, which are other people's work:
+
+| What | Where it goes | Licence |
+|---|---|---|
+| [H5P's core scripts, styles and icons](https://github.com/h5p/h5p-php-library) | `player/frame.bundle.js`, `player/styles`, `player/fonts` | GPL version 3, see [LICENSE](LICENSE) |
+| [h5p-standalone](https://github.com/tunapanda/h5p-standalone), which packages them | `player/frame.bundle.js` | MIT, see [its licence](player/LICENSE-h5p-standalone.txt) |
+| [jQuery](https://github.com/jquery/jquery/tree/3.5.1) 3.5.1, which H5P uses | `player/frame.bundle.js` | MIT, see [its licence](player/LICENSE-jquery.txt) |
+| [Inter](https://github.com/rsms/inter) and [Open Sans](https://github.com/googlefonts/opensans) fonts | `player/fonts` | SIL Open Font License 1.1, in each font's folder |
+
+Once the player has been downloaded, the extension as a whole is under GPL version 3. If you give someone a copy, include the licences, and the source or a way to get it.
+
+The player's source is [this commit of h5p-standalone](https://github.com/tunapanda/h5p-standalone/tree/b5ac7dd885c0234d0a17bd95a35fa8fb5689a68e). `./build.sh package` puts a copy of it in the `build` folder, next to the extension's zip file.
+
+H5P activities have licences of their own.
+
+H5P is a registered trademark of H5P Group AS. This extension is made by Pixl8, and is not made or endorsed by H5P Group.
 
 ## Using it
 
@@ -58,8 +67,8 @@ The player sends `{ source : "h5p-player", type, data }`:
 
 1. In `build.sh`, change the version, fingerprint and source commit to those of the newer h5p-standalone. The comment there says where to find them.
 2. Run `./build.sh` and try some activities.
-3. Update the version and commit above, and check that the licences and jQuery version are still right.
+3. In this file, update the versions and the link to the source, and check that the licences are still right.
 
 ## Making a release
 
-Set the version in `box.json`, `manifest.json` and `CHANGELOG.md`, then push a tag such as `v1.0.0`. The build action makes the release.
+Set the version in `box.json`, `manifest.json` and `CHANGELOG.md`, then push a tag such as `v1.0.0`. The build action makes a release with two files: the extension with the player in it, and the player's source.
