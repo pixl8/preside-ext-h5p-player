@@ -2,6 +2,6 @@
 	  "id"        : "preside-ext-h5p-player"
 	, "title"     : "Pixl8 H5P Player for Preside"
 	, "author"    : "Pixl8 Interactive"
-	, "version"   : "0.1.0"
+	, "version"   : "$VERSION_NUMBER"
 	, "dependsOn" : []
 }

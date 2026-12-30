@@ -1,48 +1,81 @@
-name: Build
+name: Continuous Integration
 on:
   push:
-    branches: [ stable ]
-    tags: [ "v*" ]
   pull_request:
 permissions:
-  contents: read
+  contents: write
 jobs:
-  build:
+  ci:
+    name: CI for Pixl8 H5P Player for Preside
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - name: Setup flow variables
+        run: |
+          branch=${GITHUB_REF##*/}
+          publish=false
+          if [[ "${{ github.event_name }}" != "pull_request" ]] ; then
+            if [[ $branch == release-* ]] || [[ $branch == v* ]] ; then
+              publish=true
+            fi
+          fi
+          echo "PUBLISH=$publish" >> $GITHUB_ENV
 
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Generate release version number
+        if: "env.PUBLISH == 'true'"
+        id: versiongen
+        uses: pixl8/github-action-twgit-release-version-generator@v2
+
+      - name: Inject version into box json
+        if: "env.PUBLISH == 'true'"
+        uses: dominicwatson/github-action-envsubst@v1
+        with:
+          files: box.json manifest.json
+          patterns: $VERSION_NUMBER
+        env:
+          VERSION_NUMBER: ${{ steps.versiongen.outputs.semver_release_string }}
+
+      # The player is not in the repository: this downloads it, checks it, and
+      # puts the extension's zip and the player's source in the build folder
       - name: Fetch the player and make the package
         run: ./build.sh package
 
-      - uses: actions/upload-artifact@v7
-        with:
-          name: package
-          path: build/*
-          if-no-files-found: error
-
-  # Pushing a tag such as v1.0.0 makes a release, with the package and the player's source attached
-  release:
-    if: startsWith( github.ref, 'refs/tags/v' )
-    needs: build
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/checkout@v7
-
-      - name: Check that the tag matches the version in box.json and manifest.json
-        run: |
-          for file in box.json manifest.json; do
-            [ "v$( jq -r .version $file )" = "$GITHUB_REF_NAME" ] || { echo "$file has a different version"; exit 1; }
-          done
-
-      - uses: actions/download-artifact@v8
-        with:
-          name: package
-          path: build
-
-      - name: Make the release
-        run: gh release create "$GITHUB_REF_NAME" build/* --verify-tag --title "$GITHUB_REF_NAME" --notes "See CHANGELOG.md for what changed. Install preside-ext-h5p-player.zip. The other file is the source of the H5P player inside it."
+      # The player's source goes with every release because its licence, the GPL,
+      # asks for it to be available wherever the player is
+      - name: Create release and upload assets
+        if: "env.PUBLISH == 'true'"
+        id: release
         env:
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ steps.versiongen.outputs.semver_release_string }}
+          ZIP_FILE: ${{ steps.versiongen.outputs.semver_release_number }}.zip
+          IS_SNAPSHOT: ${{ steps.versiongen.outputs.semver_is_snapshot }}
+        run: |
+          mv build/preside-ext-h5p-player.zip "$ZIP_FILE"
+          prerelease=""
+          if [[ "$IS_SNAPSHOT" == "true" ]] ; then prerelease="--prerelease" ; fi
+          gh release create "$TAG" "$ZIP_FILE" build/*-source.tar.gz \
+            --title "Release $TAG" \
+            --notes "Release $TAG. $ZIP_FILE is the extension, with the H5P player in it. The other file is the source of that player." \
+            $prerelease
+          echo "download_url=https://github.com/${{ github.repository }}/releases/download/${TAG}/${ZIP_FILE}" >> $GITHUB_OUTPUT
+
+      - name: Inject download location
+        if: "env.PUBLISH == 'true'"
+        uses: dominicwatson/github-action-envsubst@v1
+        with:
+          files: box.json
+          patterns: $DOWNLOAD_URL
+        env:
+          DOWNLOAD_URL: ${{ steps.release.outputs.download_url }}
+
+      - name: Publish to forgebox
+        if: "env.PUBLISH == 'true'"
+        uses: pixl8/github-action-box-publish@v3
+        with:
+          forgebox_user: ${{ secrets.FORGEBOX_USER }}
+          forgebox_pass: ${{ secrets.FORGEBOX_PASS }}

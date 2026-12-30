@@ -6,13 +6,13 @@ H5P's player is not in this repository. A build script downloads it from npm.
 
 ## Installing
 
-There is no release yet. Until there is, get the player with the build script:
+With CommandBox, from [ForgeBox](https://www.forgebox.io/view/preside-ext-h5p-player):
 
-1. Copy this repository to `application/extensions/preside-ext-h5p-player` in your site.
-2. In that folder, run `./build.sh`. It downloads [h5p-standalone](https://github.com/tunapanda/h5p-standalone) 3.8.2 into the `player` folder, and stops if the file is not exactly the one expected.
-3. Restart the site.
+```
+box install preside-ext-h5p-player
+```
 
-Releases will have a zip file with the player already in it.
+That package has the player in it. To work from a copy of this repository instead, run `./build.sh` first. It downloads [h5p-standalone](https://github.com/tunapanda/h5p-standalone) 3.8.2 into the `player` folder, and stops if the file is not exactly the one expected.
 
 ## Licence
 
@@ -29,7 +29,7 @@ The build script downloads these, which are other people's work:
 
 Once the player has been downloaded, the extension as a whole is under GPL version 3. If you give someone a copy, include the licences, and the source or a way to get it.
 
-The player's source is [this commit of h5p-standalone](https://github.com/tunapanda/h5p-standalone/tree/b5ac7dd885c0234d0a17bd95a35fa8fb5689a68e). `./build.sh package` puts a copy of it in the `build` folder, next to the extension's zip file.
+The player's source is [this commit of h5p-standalone](https://github.com/tunapanda/h5p-standalone/tree/b5ac7dd885c0234d0a17bd95a35fa8fb5689a68e). There is a copy with every [release](https://github.com/pixl8/preside-ext-h5p-player/releases).
 
 H5P activities have licences of their own.
 
@@ -71,4 +71,4 @@ The player sends `{ source : "h5p-player", type, data }`:
 
 ## Making a release
 
-Set the version in `box.json`, `manifest.json` and `CHANGELOG.md`, then push a tag such as `v1.0.0`. The build action makes a release with two files: the extension with the player in it, and the player's source.
+Add the changes to `CHANGELOG.md`, then push a tag such as `v1.0.0`. The build takes the version from the tag, makes a GitHub release with the package and the player's source, and publishes the package to ForgeBox. Pushing a branch such as `release-1.0.0` does the same for a snapshot version.
