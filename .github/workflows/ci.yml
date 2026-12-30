@@ -1,0 +1,48 @@
+name: Build
+on:
+  push:
+    branches: [ stable ]
+    tags: [ "v*" ]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Fetch the player and make the package
+        run: ./build.sh package
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: package
+          path: build/*
+          if-no-files-found: error
+
+  # Pushing a tag such as v1.0.0 makes a release, with the package and the player's source attached
+  release:
+    if: startsWith( github.ref, 'refs/tags/v' )
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Check that the tag matches the version in box.json and manifest.json
+        run: |
+          for file in box.json manifest.json; do
+            [ "v$( jq -r .version $file )" = "$GITHUB_REF_NAME" ] || { echo "$file has a different version"; exit 1; }
+          done
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: package
+          path: build
+
+      - name: Make the release
+        run: gh release create "$GITHUB_REF_NAME" build/* --verify-tag --title "$GITHUB_REF_NAME" --notes "See CHANGELOG.md for what changed. Install preside-ext-h5p-player.zip. The other file is the source of the H5P player inside it."
+        env:
+          GH_TOKEN: ${{ github.token }}

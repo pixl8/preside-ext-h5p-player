@@ -1,0 +1,28 @@
+{
+	"name":"PresideCMS Extension: Pixl8 H5P Player for Preside",
+	"slug":"preside-ext-h5p-player",
+	"version":"0.1.0",
+	"type":"preside-extensions",
+	"directory":"application/extensions",
+	"author":"Pixl8 Interactive",
+	"shortDescription":"The H5P player as a self-contained web page, for other extensions to serve in a frame.",
+	"homepage":"https://github.com/pixl8/preside-ext-h5p-player",
+	"documentation":"https://github.com/pixl8/preside-ext-h5p-player#readme",
+	"bugs":"https://github.com/pixl8/preside-ext-h5p-player/issues",
+	"repository":{
+		"type":"git",
+		"URL":"https://github.com/pixl8/preside-ext-h5p-player"
+	},
+	"license":[
+		{
+			"type":"GPL-3.0",
+			"URL":"https://www.gnu.org/licenses/gpl-3.0.html"
+		}
+	],
+	"ignore":[
+		".git/*",
+		".github/*",
+		".gitignore",
+		"build/*"
+	]
+}

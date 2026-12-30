@@ -1,0 +1,5 @@
+.DS_Store
+/build/
+/player/frame.bundle.js
+/player/styles/
+/player/fonts/
